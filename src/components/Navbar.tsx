@@ -2,26 +2,54 @@ import { useEffect } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HoverLinks from "./HoverLinks";
 import { gsap } from "gsap";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
+import Lenis from "lenis";
 import "./styles/Navbar.css";
 
-gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
-export let smoother: ScrollSmoother;
+gsap.registerPlugin(ScrollTrigger);
+
+export let lenisInstance: Lenis | null = null;
+
+export const smoother = {
+  scrollTop: (val?: number) => {
+    if (val !== undefined && lenisInstance) lenisInstance.scrollTo(val, { immediate: true });
+    return window.scrollY;
+  },
+  paused: (isPaused: boolean) => {
+    if (lenisInstance) {
+      if (isPaused) lenisInstance.stop();
+      else lenisInstance.start();
+    }
+  },
+  scrollTo: (target: any, _smooth = true, _offset?: string) => {
+    if (lenisInstance) {
+      lenisInstance.scrollTo(target, { duration: 1.5 });
+    } else {
+      const elem = typeof target === "string" ? document.querySelector(target) : target;
+      elem?.scrollIntoView({ behavior: "smooth" });
+    }
+  },
+};
 
 const Navbar = () => {
   useEffect(() => {
-    smoother = ScrollSmoother.create({
-      wrapper: "#smooth-wrapper",
-      content: "#smooth-content",
-      smooth: 1.7,
-      speed: 1.7,
-      effects: true,
-      autoResize: true,
-      ignoreMobileResize: true,
+    const lenis = new Lenis({
+      duration: 1.4,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5,
     });
+    lenisInstance = lenis;
 
-    smoother.scrollTop(0);
-    smoother.paused(true);
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const updateRaf = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(updateRaf);
+    gsap.ticker.lagSmoothing(0);
+
+    lenis.scrollTo(0, { immediate: true });
+    lenis.stop();
 
     let links = document.querySelectorAll(".header ul a");
     links.forEach((elem) => {
@@ -29,16 +57,27 @@ const Navbar = () => {
       element.addEventListener("click", (e) => {
         if (window.innerWidth > 1024) {
           e.preventDefault();
-          let elem = e.currentTarget as HTMLAnchorElement;
-          let section = elem.getAttribute("data-href");
-          smoother.scrollTo(section, true, "top top");
+          let current = e.currentTarget as HTMLAnchorElement;
+          let section = current.getAttribute("data-href");
+          if (section) {
+            lenis.scrollTo(section, { duration: 1.5 });
+          }
         }
       });
     });
-    window.addEventListener("resize", () => {
-      ScrollSmoother.refresh(true);
-    });
+
+    const onResize = () => {
+      ScrollTrigger.refresh(true);
+    };
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      gsap.ticker.remove(updateRaf);
+      lenis.destroy();
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
+
   return (
     <>
       <div className="header">
