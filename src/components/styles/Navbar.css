@@ -39,11 +39,18 @@
   font-size: 15px;
   letter-spacing: 1px;
   font-weight: 500;
+  color: var(--accentColor, #aa42ff);
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+.navbar-connect:hover {
+  opacity: 1;
 }
 .navbar-title {
   font-weight: 700;
   font-size: 14px;
   letter-spacing: 0.2px;
+  white-space: nowrap;
 }
 @media only screen and (min-width: 500px) {
   .header {
@@ -52,18 +59,25 @@
   .header ul {
     flex-direction: row;
     align-items: center;
-    font-size: 14px;
+    font-size: 13px;
+    column-gap: 20px;
   }
   .header ul li {
     color: #eae5ec;
+    white-space: nowrap;
   }
   .navbar-title {
     font-size: 16px;
   }
 }
 @media only screen and (min-width: 900px) {
+  .header ul {
+    font-size: 14px;
+    column-gap: 25px;
+  }
+  /* Hide navbar-connect when links span across the bar to avoid overlap */
   .navbar-connect {
-    display: block;
+    display: none;
   }
 }
 @media only screen and (min-width: 1200px) {
@@ -71,13 +85,20 @@
     padding: 35px 0px;
   }
   .header ul {
-    column-gap: 80px;
-    font-size: 16px;
-  }
-  .navbar-connect {
-    font-size: 16px;
+    column-gap: 35px;
+    font-size: 15px;
   }
   .navbar-title {
     font-size: 18px;
+  }
+}
+@media only screen and (min-width: 1600px) {
+  .header ul {
+    column-gap: 45px;
+    font-size: 16px;
+  }
+  .navbar-connect {
+    display: block;
+    font-size: 15px;
   }
 }

@@ -11,23 +11,85 @@ import {
   RapierRigidBody,
 } from "@react-three/rapier";
 
+function generateTechTexture(name: string, color: string, symbol: string): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return new THREE.CanvasTexture(canvas);
+
+  // Dark background
+  ctx.fillStyle = "#0c0a1d";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Outer Radial Glow
+  const gradient = ctx.createRadialGradient(256, 256, 80, 256, 256, 230);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(0.8, "#130f2c");
+  gradient.addColorStop(1, "#0c0a1d");
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(256, 256, 220, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Inner Badge Circle
+  ctx.fillStyle = "#181335";
+  ctx.beginPath();
+  ctx.arc(256, 256, 170, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 10;
+  ctx.stroke();
+
+  // Symbol / Icon
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 85px Inter, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(symbol, 256, 220);
+
+  // Name Text
+  ctx.fillStyle = color;
+  ctx.font = "bold 38px Inter, system-ui, sans-serif";
+  ctx.fillText(name.toUpperCase(), 256, 320);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 const textureLoader = new THREE.TextureLoader();
 const imageUrls = [
-  "/images/react2.webp",
-  "/images/next2.webp",
-  "/images/node2.webp",
-  "/images/express.webp",
-  "/images/mongo.webp",
   "/images/mysql.webp",
-  "/images/typescript.webp",
   "/images/javascript.webp",
+  "/images/typescript.webp",
+  "/images/express.webp",
+  "/images/react2.webp",
 ];
-const textures = imageUrls.map((url) => textureLoader.load(url));
+const fileTextures = imageUrls.map((url) => textureLoader.load(url));
+
+const resumeTechList = [
+  { name: "Python", color: "#3776AB", symbol: "Python" },
+  { name: "Power BI", color: "#F2C811", symbol: "Power BI" },
+  { name: "SQL", color: "#00758F", symbol: "SQL" },
+  { name: "TensorFlow", color: "#FF6F00", symbol: "TF" },
+  { name: "Pandas", color: "#38bdf8", symbol: "Pandas" },
+  { name: "NumPy", color: "#4DABCF", symbol: "NumPy" },
+  { name: "OpenCV", color: "#a855f7", symbol: "OpenCV" },
+  { name: "Git", color: "#F05032", symbol: "Git" },
+];
+
+const customTextures = resumeTechList.map((t) =>
+  generateTechTexture(t.name, t.color, t.symbol)
+);
+
+const textures = [...fileTextures, ...customTextures];
 
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 
-const spheres = [...Array(30)].map(() => ({
-  scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
+const spheres = [...Array(32)].map(() => ({
+  scale: [0.75, 1, 0.85, 1.1, 0.9][Math.floor(Math.random() * 5)],
 }));
 
 type SphereProps = {
@@ -172,7 +234,8 @@ const TechStack = () => {
 
       <Canvas
         shadows
-        gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
+        dpr={[1, 1.5]}
+        gl={{ alpha: true, stencil: false, depth: false, antialias: false, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
         onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
         className="tech-canvas"
