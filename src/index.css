@@ -117,7 +117,14 @@ body {
   }
 }
 @media screen and (max-width: 900px) {
+  .techstack {
+    height: 70vh;
+    min-height: 460px;
+    margin-top: 30px;
+    margin-bottom: 20px;
+  }
   .techstack h2 {
-    font-size: 40px;
+    font-size: 38px;
+    top: 30px;
   }
 }
